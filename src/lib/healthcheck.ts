@@ -199,3 +199,33 @@ export function kennzahlTon(feld: 'db_mb' | 'seiten_ms_max' | 'ssl_tage' | 'plug
     case 'wartestellung':  return v > 0 ? 'warn' : 'navy';
   }
 }
+
+/*
+ * Kundenfassung für das PDF: Die Punkte des Morgenlaufs sind für ICP
+ * geschrieben und enthalten teils interne Vermerke („Nicht selbst
+ * einspielen, AH zuständig.“, „Basis.md anpassen“). Sätze mit solchen
+ * Vermerken fallen weg; der Rest bleibt wörtlich. Was dann noch nicht
+ * passt, korrigiert man in der Druckansicht direkt im Text.
+ */
+const INTERN = [
+  /\bAH\b/,
+  /\bBasis\.md\b/i,
+  /nicht selbst einspielen/i,
+  /\bzuständig\b/i,
+  /\bnicht überprüft\b/i,
+  /\bnicht angemeldet\b/i,
+  /\bnachfragen\b/i,
+];
+
+/** Ein Punkt ohne interne Sätze; null, wenn nichts übrig bleibt */
+export function kundenPunkt(punkt: string): string | null {
+  // Satzgrenze: Punkt nach einem Nicht-Ziffern-Zeichen, Leerzeichen, Großbuchstabe –
+  // „am 10.12. kontrolliert“ und „3. Tag“ bleiben ganz
+  const saetze = punkt.split(/(?<=[^\d\s][.!?])\s+(?=[A-ZÄÖÜ])/);
+  const rest = saetze.filter(s => !INTERN.some(r => r.test(s))).join(' ').trim();
+  return rest === '' ? null : rest;
+}
+
+export function kundenPunkte(text: string | null | undefined): string[] {
+  return punkte(text).map(kundenPunkt).filter((p): p is string => p !== null);
+}

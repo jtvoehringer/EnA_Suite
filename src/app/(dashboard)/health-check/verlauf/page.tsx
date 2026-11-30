@@ -49,6 +49,7 @@ export default async function HealthCheckVerlaufPage() {
                       <Th num>SSL</Th>
                       <Th num>Updates</Th>
                       <Th>Zusammenfassung</Th>
+                      <Th><span className="sr-only">PDF</span></Th>
                     </tr>
                   </thead>
                   <tbody>
@@ -65,6 +66,17 @@ export default async function HealthCheckVerlaufPage() {
                         <Td num className={cn('whitespace-nowrap', TON_KLASSE[kennzahlTon('ssl_tage', l.ssl_tage)])}>{zahl(l.ssl_tage, 'T')}</Td>
                         <Td num>{zahl(l.plugin_updates)}</Td>
                         <Td className="text-ink-2 min-w-[280px]">{l.zusammenfassung ?? '–'}</Td>
+                        <Td className="whitespace-nowrap">
+                          <a
+                            href={`/health-check/pdf/${l.id}`}
+                            target="_blank"
+                            rel="noopener"
+                            className="text-[12.5px] font-medium text-navy hover:underline"
+                            title="Kundenfassung dieses Laufs als PDF"
+                          >
+                            PDF
+                          </a>
+                        </Td>
                       </Tr>
                     ))}
                   </tbody>
