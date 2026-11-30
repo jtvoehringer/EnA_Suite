@@ -1,5 +1,5 @@
 -- ============================================================
--- KPS Smart Buchhaltung – Testdaten entfernen
+-- E&A Suite – Testdaten entfernen
 -- Stand: 11.08.2026
 --
 -- Entfernt die drei verbliebenen Testrechnungen (RE-001, RE-002 und

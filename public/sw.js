@@ -1,4 +1,4 @@
-// KPS Smart Buchhaltung – minimaler Service Worker
+// E&A Suite – minimaler Service Worker
 //
 // Zweck: Installierbarkeit als PWA (Chrome/Android verlangen einen registrierten
 // Service Worker mit fetch-Handler). Bewusst OHNE Precaching/Offline-Cache von

@@ -1,4 +1,4 @@
-# KPS Smart Buchhaltung – Setup-Anleitung
+# E&A Suite – Setup-Anleitung
 
 Schritt-für-Schritt, auch ohne Programmiererfahrung. Jeder Schritt dauert 5–15 Minuten.
 
@@ -16,10 +16,10 @@ Schritt-für-Schritt, auch ohne Programmiererfahrung. Jeder Schritt dauert 5–1
 
 1. Gehe zu https://github.com → Account erstellen (falls noch keiner vorhanden)
 2. Klicke oben rechts auf **"+"** → **"New repository"**
-3. Name: `kps-smart-buchhaltung`
+3. Name: `ena_suite`
 4. Stelle auf **"Private"** (wichtig – kein öffentlicher Zugriff)
 5. Klicke **"Create repository"**
-6. Kopiere die angezeigte Repository-URL (z.B. `https://github.com/DEIN-NAME/kps-smart-buchhaltung.git`)
+6. Kopiere die angezeigte Repository-URL (z.B. `https://github.com/DEIN-NAME/ena_suite.git`)
 
 ---
 
@@ -29,7 +29,7 @@ Schritt-für-Schritt, auch ohne Programmiererfahrung. Jeder Schritt dauert 5–1
 
 ```bash
 # Navigiere zum Projektordner (passe den Pfad an)
-cd "C:\Users\joerg\Documents\Claude\Projects\Smart book keeping\kps-smart-buchhaltung"
+cd "C:\Users\joerg\Claude\Projects\E&A Suite"
 
 # Git initialisieren
 git init
@@ -37,7 +37,7 @@ git add .
 git commit -m "Erster Commit: Projektstruktur"
 
 # Verbinde mit GitHub (ersetze URL mit deiner Repository-URL)
-git remote add origin https://github.com/DEIN-NAME/kps-smart-buchhaltung.git
+git remote add origin https://github.com/DEIN-NAME/ena_suite.git
 git branch -M main
 git push -u origin main
 ```
@@ -48,7 +48,7 @@ git push -u origin main
 
 1. Gehe zu https://supabase.com → **"Start your project"** → mit GitHub anmelden
 2. Klicke **"New project"**
-3. Name: `kps-smart-buchhaltung`
+3. Name: `ena_suite`
 4. Passwort: Ein sicheres Passwort wählen und **gut aufschreiben** (Datenbankpasswort)
 5. Region: **Frankfurt (eu-central-1)** – wichtig für DSGVO/EU-Hosting
 6. Klicke **"Create new project"** (dauert ~2 Minuten)
@@ -116,7 +116,7 @@ Im Terminal:
 
 ```bash
 # Im Projektordner
-cd "C:\Users\joerg\Documents\Claude\Projects\Smart book keeping\kps-smart-buchhaltung"
+cd "C:\Users\joerg\Claude\Projects\E&A Suite"
 
 # Abhängigkeiten installieren (nur beim ersten Mal)
 npm install
@@ -135,13 +135,13 @@ Du solltest die Login-Seite sehen. ✅
 
 1. Gehe zu https://vercel.com → mit GitHub anmelden
 2. Klicke **"Add New Project"**
-3. Wähle dein `kps-smart-buchhaltung` Repository → **"Import"**
+3. Wähle dein `ena_suite` Repository → **"Import"**
 4. Unter **"Environment Variables"** füge hinzu:
    - `NEXT_PUBLIC_SUPABASE_URL` = deine Supabase URL
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = dein Anon Key
 5. Klicke **"Deploy"** (dauert ~2 Minuten)
 
-Nach dem Deploy bekommst du eine URL wie `https://kps-smart-buchhaltung.vercel.app` – das ist deine Live-App!
+Nach dem Deploy bekommst du eine URL wie `https://ena-suite.vercel.app` – das ist deine Live-App!
 
 ---
 

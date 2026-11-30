@@ -1,5 +1,5 @@
 -- ============================================================
--- KPS Smart Buchhaltung – Diagnose des Ist-Stands
+-- E&A Suite – Diagnose des Ist-Stands
 -- Stand: 11.08.2026, im Rahmen des Code Reviews
 --
 -- NUR LESEND. Diese Datei aendert nichts. Sie beantwortet die Fragen,

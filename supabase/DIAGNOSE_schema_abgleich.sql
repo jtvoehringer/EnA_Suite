@@ -1,5 +1,5 @@
 -- ============================================================
--- KPS Smart Buchhaltung – Abgleich Datenbank gegen Migrationen
+-- E&A Suite – Abgleich Datenbank gegen Migrationen
 --
 -- Prueft, ob die laufende Datenbank genau das ist, was die
 -- Migrationen 001–039 erzeugen. Findet beides:
