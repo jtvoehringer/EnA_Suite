@@ -119,22 +119,24 @@ export default function LieferantenClient({
                     {s.uid_number ?? '—'}
                   </td>
                   <td className="px-4 py-3 text-right num">
-                    {/* Aktionen mit Text statt reiner Icons (Design-Review Welle 3) */}
+                    {/* Reine Icon-Knöpfe (mit title/aria-label), damit die Tabelle ohne horizontales Scrollen auskommt */}
                     <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                       <Link
                         href={`/lieferanten/${s.id}`}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-line-2 text-ink-2 hover:bg-row transition-colors"
+                        title="Bearbeiten"
+                        aria-label={`${s.name} bearbeiten`}
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-line-2 text-ink-2 hover:text-navy hover:bg-row transition-colors"
                       >
-                        <Pencil size={13} strokeWidth={2} />
-                        Bearbeiten
+                        <Pencil size={15} strokeWidth={2} />
                       </Link>
                       <button
                         onClick={() => handleDeactivate(s.id)}
                         disabled={deletingId === s.id}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-line-2 text-ink-2 hover:text-expense hover:border-expense/30 hover:bg-expense/5 transition-colors disabled:opacity-50"
+                        title="Deaktivieren"
+                        aria-label={`${s.name} deaktivieren`}
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-line-2 text-ink-2 hover:text-expense hover:border-expense/30 hover:bg-expense/5 transition-colors disabled:opacity-50"
                       >
-                        <X size={13} strokeWidth={2} />
-                        Deaktivieren
+                        <X size={15} strokeWidth={2} />
                       </button>
                     </div>
                   </td>

@@ -216,24 +216,27 @@ function RecurringRow({
         </div>
       </div>
 
-      {/* Aktionen mit Text statt reiner Icons (Design-Review Welle 3) */}
-      <div className="flex items-center gap-2 shrink-0">
+      {/* Reine Icon-Knöpfe (mit title/aria-label), einheitlich mit Kunden, Lieferanten und Buchungen */}
+      <div className="flex items-center gap-1.5 shrink-0">
         <button
           onClick={() => onToggle(item)}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-line-2 text-ink-2 hover:bg-row transition-colors disabled:opacity-40"
+          title={item.is_active ? 'Pausieren' : 'Aktivieren'}
+          aria-label={`${item.name} ${item.is_active ? 'pausieren' : 'aktivieren'}`}
+          className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-line-2 text-ink-2 hover:text-navy hover:bg-row transition-colors disabled:opacity-40"
         >
           {item.is_active
-            ? <><Pause size={13} strokeWidth={2} />{loading ? '…' : 'Pausieren'}</>
-            : <><Play size={13} strokeWidth={2} />{loading ? '…' : 'Aktivieren'}</>}
+            ? <Pause size={15} strokeWidth={2} />
+            : <Play size={15} strokeWidth={2} />}
         </button>
         <button
           onClick={() => onDelete(item)}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-line-2 text-ink-2 hover:text-expense hover:border-expense/30 hover:bg-expense/5 transition-colors disabled:opacity-40"
+          title="Löschen"
+          aria-label={`${item.name} löschen`}
+          className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-line-2 text-ink-2 hover:text-expense hover:border-expense/30 hover:bg-expense/5 transition-colors disabled:opacity-40"
         >
-          <X size={13} strokeWidth={2} />
-          Löschen
+          <X size={15} strokeWidth={2} />
         </button>
       </div>
     </div>
