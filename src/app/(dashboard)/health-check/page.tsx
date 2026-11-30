@@ -2,10 +2,10 @@
 // Je betreuter Firma der jüngste Prüflauf des Morgenlaufs mit Ampel,
 // Kennzahlen und den Punkten Alarme / Neu / Hinweise / Bekannt.
 
-import { HeartPulse } from 'lucide-react';
+import { FileDown, HeartPulse } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import EmptyState from '@/components/EmptyState';
-import { Badge, Button, Card, Tile } from '@/components/ui';
+import { Badge, Button, Card, Tile, buttonClass } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import {
   AMPEL_LABEL, AMPEL_TON, DB_GRENZE_MB, gesamtSatz, kennzahlTon, letzteJeFirma, punkte, zahl, zeitpunkt,
@@ -72,6 +72,15 @@ function FirmaKarte({ lauf: l }: { lauf: HealthcheckLauf }) {
         <div className="text-right">
           <Badge tone={AMPEL_TON[l.ampel]}>{AMPEL_LABEL[l.ampel]}</Badge>
           <div className="text-[12.5px] text-ink-3 mt-1.5">Geprüft {zeitpunkt(l.datum)}</div>
+          <a
+            href={`/health-check/pdf/${l.id}`}
+            target="_blank"
+            rel="noopener"
+            className={buttonClass('ghost', 'sm', 'mt-2')}
+            title="Kundenfassung dieses Laufs als PDF"
+          >
+            <FileDown size={14} aria-hidden /> Als PDF
+          </a>
         </div>
       </div>
 

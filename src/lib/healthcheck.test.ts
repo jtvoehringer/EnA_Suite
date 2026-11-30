@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dbSerien, gesamtSatz, kennzahlTon, letzteJeFirma, pruefeLauf, punkte, zeitpunkt } from './healthcheck';
+import { dbSerien, gesamtSatz, kennzahlTon, kundenPunkt, kundenPunkte, letzteJeFirma, pruefeLauf, punkte, zeitpunkt } from './healthcheck';
 
 const gueltig = {
   firma: 'hetych.at',
@@ -103,5 +103,24 @@ describe('Auswertung', () => {
 
   it('zeitpunkt zeigt Wiener Zeit', () => {
     expect(zeitpunkt('2026-11-24T18:05:00Z')).toBe('24.11.2026, 19:05');
+  });
+});
+
+describe('Kundenfassung', () => {
+  it('lässt interne Vermerke weg und behält den Rest', () => {
+    expect(kundenPunkt('Plugin-Update Page and Post Restriction 1.6.2 → 1.7.0 offen (seit 29.11.). Nicht selbst einspielen, AH zuständig.'))
+      .toBe('Plugin-Update Page and Post Restriction 1.6.2 → 1.7.0 offen (seit 29.11.).');
+    expect(kundenPunkt('Bei AH nachfragen und Basis.md anpassen.')).toBeNull();
+    expect(kundenPunkt('Sicherungen nicht geprüft (Site Tools nicht angemeldet, 3. Tag)')).toBeNull();
+  });
+
+  it('trennt nicht an Datumsangaben', () => {
+    expect(kundenPunkt('Updates spielen wir nach dem Umzug am 10.12. kontrolliert ein.'))
+      .toBe('Updates spielen wir nach dem Umzug am 10.12. kontrolliert ein.');
+  });
+
+  it('kundenPunkte zerlegt und filtert', () => {
+    expect(kundenPunkte('Shop-Seite 2,24 s | Theme veraltet, AH zuständig')).toEqual(['Shop-Seite 2,24 s']);
+    expect(kundenPunkte(null)).toEqual([]);
   });
 });

@@ -33,3 +33,20 @@ export async function ladeLaeufe(): Promise<Laden> {
   }));
   return { ok: true, laeufe };
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Ein einzelner Lauf (für die PDF-Druckansicht). Nur für Superadmins; unbekannte Id = 404. */
+export async function ladeLauf(id: string): Promise<HealthcheckLauf> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login');
+  if (!(await istSuperadmin(supabase, user.id))) notFound();
+  if (!UUID.test(id)) notFound();
+
+  const { data, error } = await supabase.from('healthcheck_laeufe').select('*').eq('id', id).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) notFound();
+  const l = data as HealthcheckLauf;
+  return { ...l, db_mb: l.db_mb === null || l.db_mb === undefined ? null : Number(l.db_mb) };
+}
