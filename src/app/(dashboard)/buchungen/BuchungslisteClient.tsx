@@ -295,16 +295,14 @@ export default function BuchungslisteClient({
                       </Badge>
                     </Td>
                     <Td className="text-right">
-                      {/* Aktionen mit Text statt reiner Icons (Design-Review Welle 3) */}
+                      {/* Reine Icon-Knöpfe (mit title/aria-label), damit die Tabelle ohne horizontales Scrollen auskommt */}
                       {!t.is_locked && (
                         <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                          <Button href={`/buchungen/${t.id}/bearbeiten`} variant="ghost" size="sm">
-                            <Pencil size={13} strokeWidth={2} />
-                            Bearbeiten
+                          <Button href={`/buchungen/${t.id}/bearbeiten`} variant="ghost" size="sm" className="w-8 h-8 p-0" title="Bearbeiten">
+                            <Pencil size={15} strokeWidth={2} />
                           </Button>
-                          <Button variant="danger" size="sm" onClick={() => handleDelete(t.id)} disabled={deletingId === t.id}>
-                            <X size={13} strokeWidth={2} />
-                            Löschen
+                          <Button variant="danger" size="sm" className="w-8 h-8 p-0" title="Löschen" aria-label="Löschen" onClick={() => handleDelete(t.id)} disabled={deletingId === t.id}>
+                            <X size={15} strokeWidth={2} />
                           </Button>
                         </div>
                       )}
