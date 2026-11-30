@@ -61,6 +61,6 @@ export async function proxy(request: NextRequest) {
 // ein fetch() nichts anfangen kann.
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|manifest\\.webmanifest|sw\\.js|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    '/((?!api|_next/static|_next/image|manifest\\.json|manifest\\.webmanifest|sw\\.js|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 };
