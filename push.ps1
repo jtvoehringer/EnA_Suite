@@ -44,4 +44,4 @@ if ($LASTEXITCODE -ne 0) { throw "Push fehlgeschlagen." }
 $sha = (git rev-parse --short HEAD).Trim()
 Write-Host ""
 Write-Host "Fertig: $sha ist auf GitHub. Vercel baut jetzt (ca. 30-60 s):" -ForegroundColor Green
-Write-Host "  https://kps-smart-buchhaltung-lime.vercel.app"
+Write-Host "  https://ena-suite.vercel.app"
