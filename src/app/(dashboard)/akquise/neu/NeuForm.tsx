@@ -152,16 +152,6 @@ export default function NeuForm({ clientId, firmen, vorbelegung }: { clientId: s
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="n-stage" className={lbl}>Stand</label>
-          <select id="n-stage" className={inp} value={f.stage} onChange={e => {
-            const s = e.target.value as AcqStage;
-            setF(x => ({ ...x, stage: s, next_action: s === 'recherche' ? 'Ansprechperson finden, Unterlagen erstellen' : 'Follow-up 1 senden' }));
-          }}>
-            <option value="beworben">Beworben</option>
-            <option value="recherche">Recherche (noch nicht beworben)</option>
-          </select>
-        </div>
         {f.stage === 'beworben' && (
           <div>
             <label htmlFor="n-datum" className={lbl}>Beworben am</label>

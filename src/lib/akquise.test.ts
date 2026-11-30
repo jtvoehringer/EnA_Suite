@@ -8,9 +8,9 @@ import {
 import type { AcqStage } from './supabase/database.types';
 
 describe('Stages', () => {
-  it('neun Stufen, sechs davon offen', () => {
-    expect(STAGES).toHaveLength(9);
-    expect(OFFENE_STAGES).toEqual(['recherche', 'beworben', 'rueckmeldung', 'gespraech', 'endkunde', 'angebot']);
+  it('acht Stufen, fünf davon offen', () => {
+    expect(STAGES).toHaveLength(8);
+    expect(OFFENE_STAGES).toEqual(['beworben', 'rueckmeldung', 'gespraech', 'endkunde', 'angebot']);
     expect(istOffen('pausiert')).toBe(false);
     expect(istOffen('angebot')).toBe(true);
   });

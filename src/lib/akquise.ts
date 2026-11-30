@@ -24,8 +24,10 @@ export type StageInfo = {
   tone: 'gray' | 'info' | 'navy' | 'good' | 'crit';
 };
 
+// Stage „recherche“ wird seit 30.11.2026 nicht mehr verwendet (Wunsch Jörgen);
+// der Schlüssel bleibt im DB-Check und in AcqStage erlaubt, Altwerte zeigt
+// stageInfo() wie „Beworben“.
 export const STAGES: StageInfo[] = [
-  { key: 'recherche',    label: 'Recherche',              wahrscheinlichkeit: 5,    aktion: 'Ansprechperson finden, Unterlagen erstellen', offen: true,  tone: 'gray' },
   { key: 'beworben',     label: 'Beworben',               wahrscheinlichkeit: 15,   aktion: 'Follow-up 1 senden',                         offen: true,  tone: 'gray' },
   { key: 'rueckmeldung', label: 'Rückmeldung',            wahrscheinlichkeit: 30,   aktion: 'Gespräch terminieren',                       offen: true,  tone: 'info' },
   { key: 'gespraech',    label: 'Gespräch Vermittler',    labelFest: 'Erstgespräch',  wahrscheinlichkeit: 45, aktion: 'Unterlagen an Endkunden', offen: true, tone: 'info' },
@@ -59,7 +61,7 @@ export const AKTIVITAET_LABEL: Record<AcqActivityKind, string> = {
 };
 
 export function stageInfo(stage: AcqStage): StageInfo {
-  return STAGES.find(s => s.key === stage) ?? STAGES[1];
+  return STAGES.find(s => s.key === stage) ?? STAGES[0];
 }
 
 export function stageLabel(stage: AcqStage, kind?: AcqOpportunityKind): string {
