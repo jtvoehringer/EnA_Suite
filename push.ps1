@@ -20,7 +20,7 @@ if ($Version) {
   foreach ($datei in @('package.json', 'package-lock.json')) {
     $inhalt = Get-Content $datei -Raw
     # nur die Eintraege des Projekts selbst (Root + packages[""]), nicht die Abhaengigkeiten
-    $inhalt = [regex]::Replace($inhalt, '("name":\s*"kps-smart-buchhaltung",\s*"version":\s*")[^"]+(")', "`${1}$Version`${2}")
+    $inhalt = [regex]::Replace($inhalt, '("name":\s*"ena_suite",\s*"version":\s*")[^"]+(")', "`${1}$Version`${2}")
     [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot $datei), $inhalt)
   }
   Write-Host "Version auf $Version gesetzt." -ForegroundColor Cyan
