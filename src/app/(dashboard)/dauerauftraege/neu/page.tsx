@@ -18,24 +18,32 @@ export default async function DauerauftragNeuPage() {
 
   if (!client) redirect('/dashboard');
 
-  const { data: categories } = await supabase
-    .from('categories')
-    .select('id, name, type, vat_rate')
-    .order('type')
-    .order('sort_order');
+  const [{ data: categories }, { data: customers }, { data: suppliers }] = await Promise.all([
+    supabase
+      .from('categories')
+      .select('id, name, type, vat_rate')
+      .order('type')
+      .order('sort_order'),
+    supabase.from('customers').select('id, name')
+      .eq('client_id', client.id).eq('is_active', true).order('name'),
+    supabase.from('suppliers').select('id, name')
+      .eq('client_id', client.id).eq('is_active', true).order('name'),
+  ]);
 
   return (
     <div className="p-6 max-w-2xl mx-auto">
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-navy tracking-[-0.01em]">Neuer Dauerauftrag</h1>
         <p className="text-ink-2 text-sm mt-0.5">
-          Wiederkehrende Buchung anlegen – wird automatisch täglich verarbeitet
+          Wiederkehrende Buchung oder Rechnung – wird automatisch täglich verarbeitet
         </p>
       </div>
       <DauerauftragForm
         clientId={client.id}
         bookingMode={client.booking_mode ?? 'netto'}
         categories={categories ?? []}
+        customers={customers ?? []}
+        suppliers={suppliers ?? []}
       />
     </div>
   );

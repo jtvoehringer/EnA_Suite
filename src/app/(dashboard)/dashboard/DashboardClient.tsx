@@ -7,7 +7,7 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, CheckCircle2, FileText, Landmark, Plus, Receipt, Target } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileText, Landmark, Plus, Receipt, Repeat, Send, Target } from 'lucide-react';
 import { Badge, Button, Card, CardHeader, Tile } from '@/components/ui';
 import { formatCurrency } from '@/lib/utils';
 import { offeneUvaPerioden, type EingereichtePeriode } from '@/lib/steuer/uva-faelligkeit';
@@ -52,9 +52,11 @@ type AkquiseFaellig = {
   firma: string | null;
 };
 
+type ZuVersenden = { id: string; nummer: string | null; brutto: number; kunde: string | null };
+
 type Aufgabe = {
   key: string;
-  icon: 'ueberfaellig' | 'uva' | 'entwurf' | 'faellig' | 'akquise';
+  icon: 'ueberfaellig' | 'uva' | 'entwurf' | 'faellig' | 'akquise' | 'versand' | 'dauerauftrag';
   text: string;
   detail?: string;
   href: string;
@@ -68,6 +70,8 @@ export default function DashboardClient({
   openInvoices,
   openIncoming,
   draftCount,
+  zuVersenden,
+  dauerauftragFehler,
   vatLiable,
   vatPeriod,
   taxReturns,
@@ -79,6 +83,10 @@ export default function DashboardClient({
   openInvoices: OpenInvoice[];
   openIncoming: OpenIncoming[];
   draftCount: number;
+  /** Rechnungen aus Daueraufträgen, die noch nicht verschickt wurden */
+  zuVersenden: ZuVersenden[];
+  /** Anzahl der Dauerauftrags-Termine, die der Tageslauf nicht ausführen konnte */
+  dauerauftragFehler: number;
   vatLiable: boolean;
   vatPeriod: 'monthly' | 'quarterly';
   taxReturns: EingereichtePeriode[];
@@ -190,6 +198,45 @@ export default function DashboardClient({
       });
     }
 
+    // Der Tageslauf hat Rechnungen aus Daueraufträgen erstellt – verschickt
+    // wird erst nach dieser Aufforderung, auf der Rechnung selbst.
+    if (zuVersenden.length === 1) {
+      const r = zuVersenden[0];
+      liste.push({
+        key: 'versand',
+        icon: 'versand',
+        text: `Rechnung ${r.nummer ?? ''}${r.kunde ? ` an ${r.kunde}` : ''} versenden`,
+        detail: `${formatCurrency(r.brutto)} · aus Dauerauftrag erstellt`,
+        href: `/rechnungen/${r.id}`,
+        cta: 'Zur Rechnung',
+        dringend: true,
+      });
+    } else if (zuVersenden.length > 1) {
+      liste.push({
+        key: 'versand',
+        icon: 'versand',
+        text: `${zuVersenden.length} Rechnungen aus Daueraufträgen versenden`,
+        detail: `${formatCurrency(zuVersenden.reduce((s, r) => s + r.brutto, 0))} · ${zuVersenden.map(r => r.nummer).filter(Boolean).join(', ')}`,
+        href: '/rechnungen',
+        cta: 'Fakturierung',
+        dringend: true,
+      });
+    }
+
+    if (dauerauftragFehler > 0) {
+      liste.push({
+        key: 'dauerauftrag-fehler',
+        icon: 'dauerauftrag',
+        text: dauerauftragFehler === 1
+          ? '1 Dauerauftrag konnte nicht ausgeführt werden'
+          : `${dauerauftragFehler} Daueraufträge konnten nicht ausgeführt werden`,
+        detail: 'wird täglich erneut versucht',
+        href: '/dauerauftraege',
+        cta: 'Daueraufträge',
+        dringend: true,
+      });
+    }
+
     if (vatLiable) {
       for (const p of offeneUvaPerioden(today, vatPeriod, taxReturns, undefined, betriebsbeginn)) {
         const ueberfaellig = p.tageBisFaellig < 0;
@@ -253,7 +300,7 @@ export default function DashboardClient({
 
     // Dringendes zuerst, Reihenfolge innerhalb der Gruppen bleibt stabil
     return [...liste.filter(a => a.dringend), ...liste.filter(a => !a.dringend)];
-  }, [overdueRows, vatLiable, vatPeriod, taxReturns, betriebsbeginn, draftCount, baldFaellig, akquiseFaellig, today]);
+  }, [overdueRows, vatLiable, vatPeriod, taxReturns, betriebsbeginn, draftCount, baldFaellig, akquiseFaellig, zuVersenden, dauerauftragFehler, today]);
 
   const AUFGABEN_ICONS = {
     ueberfaellig: <AlertTriangle size={18} strokeWidth={2} />,
@@ -261,6 +308,8 @@ export default function DashboardClient({
     entwurf:      <FileText size={18} strokeWidth={2} />,
     faellig:      <Receipt size={18} strokeWidth={2} />,
     akquise:      <Target size={18} strokeWidth={2} />,
+    versand:      <Send size={18} strokeWidth={2} />,
+    dauerauftrag: <Repeat size={18} strokeWidth={2} />,
   } as const;
 
   const zeigeUeberfaellige = overdueRows.slice(0, 6);

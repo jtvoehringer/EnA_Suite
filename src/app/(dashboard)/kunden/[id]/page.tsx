@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { redirect, notFound } from 'next/navigation';
 import Link from 'next/link';
 import KundeForm from '../KundeForm';
+import StammsatzDauerauftraege, { type StammsatzDauerauftrag } from '../../StammsatzDauerauftraege';
 import StammsatzRechnungen, { type StammsatzRechnung } from '../../StammsatzRechnungen';
 
 export default async function KundeBearbeitenPage({ params }: { params: Promise<{ id: string }> }) {
@@ -51,6 +52,21 @@ export default async function KundeBearbeitenPage({ params }: { params: Promise<
     href:    `/rechnungen/${r.id}`,
   }));
 
+
+  // Daueraufträge dieses Kunden
+  const { data: dauer } = await admin
+    .from('recurring_transactions')
+    .select('id, name, amount_net, vat_rate, interval, next_run_date, is_active, mode')
+    .eq('client_id', membership.client_id)
+    .eq('customer_id', id)
+    .order('name');
+
+  const auftraege: StammsatzDauerauftrag[] = (dauer ?? []).map(d => ({
+    id: d.id, name: d.name, netto: Number(d.amount_net), ust: d.vat_rate,
+    intervall: d.interval, naechste: d.next_run_date, aktiv: d.is_active,
+    rechnung: d.mode === 'invoice',
+  }));
+
   const initial = {
     id:           customer.id,
     name:         customer.name          ?? '',
@@ -82,6 +98,13 @@ export default async function KundeBearbeitenPage({ params }: { params: Promise<
           titel="Rechnungen"
           zeilen={zeilen}
           leerText="Für diesen Kunden wurde noch keine Rechnung erstellt."
+        />
+      </div>
+
+      <div className="mt-5">
+        <StammsatzDauerauftraege
+          auftraege={auftraege}
+          leerText="Für diesen Kunden läuft kein Dauerauftrag – z. B. für einen Supportvertrag mit monatlicher Rechnung."
         />
       </div>
     </div>

@@ -10,6 +10,7 @@ export type TransactionType = 'income' | 'expense';
 export type UserRole = 'admin' | 'kanzlei' | 'klient' | 'superadmin';
 export type TaxReturnStatus = 'draft' | 'signed' | 'submitted';
 export type RecurringInterval = 'monthly' | 'quarterly' | 'semi-annual' | 'annual';
+export type RecurringMode = 'booking' | 'invoice';
 export type TenantPlan = 'starter' | 'standard' | 'professional' | 'enterprise';
 export type VatPeriod = 'monthly' | 'quarterly';
 export type UstStatus = 'kleinunternehmer' | 'regelbesteuerung';
@@ -156,6 +157,7 @@ export type Transaction = {
   beleg_jahr: number | null;            // Migration 030
   beleg_nr: number | null;              // Migration 030
   asset_id: string | null;              // Migration 046: AfA-Buchung → Anlage
+  supplier_id: string | null;           // Dauerauftrag mit Lieferant
   created_at: string;
   updated_at: string;
   // Joins (optional)
@@ -174,9 +176,30 @@ export type RecurringTransaction = {
   day_of_month: number;
   next_run_date: string;
   is_active: boolean;
+  /** booking = Buchung am Stichtag; invoice = Ausgangsrechnung, Buchung erst bei Zahlung */
+  mode: RecurringMode;
+  customer_id: string | null;
+  supplier_id: string | null;
+  /** Positionstext der Rechnung, Platzhalter siehe src/lib/dauerauftrag.ts */
+  item_text: string | null;
+  end_date: string | null;
   created_at: string;
+  updated_at: string;
   // Joins (optional)
   category?: Category;
+};
+
+export type RecurringRun = {
+  id: string;
+  recurring_id: string;
+  client_id: string;
+  run_date: string;
+  status: 'ok' | 'error';
+  transaction_id: string | null;
+  invoice_id: string | null;
+  message: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
 export type TaxReturn = {
@@ -291,6 +314,8 @@ export type Invoice = {
   footer_override: string | null;
   sent_at: string | null;
   sent_to: string | null;
+  /** Dauerauftrag, aus dem die Rechnung entstanden ist */
+  recurring_id: string | null;
   created_at: string;
   updated_at: string;
   // Joins (optional)
@@ -764,6 +789,7 @@ export type Database = {
           beleg_jahr?: number | null;
           beleg_nr?: number | null;
           asset_id?: string | null;
+          supplier_id?: string | null;
         };
         Update: Partial<Transaction>;
         Relationships: [
@@ -789,14 +815,54 @@ export type Database = {
           day_of_month?: number;
           next_run_date: string;
           is_active?: boolean;
+          mode?: RecurringMode;
+          customer_id?: string | null;
+          supplier_id?: string | null;
+          item_text?: string | null;
+          end_date?: string | null;
         };
         Update: Partial<RecurringTransaction>;
         Relationships: [
+          {
+            foreignKeyName: 'recurring_transactions_customer_id_fkey';
+            columns: ['customer_id'];
+            isOneToOne: false;
+            referencedRelation: 'customers';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'recurring_transactions_supplier_id_fkey';
+            columns: ['supplier_id'];
+            isOneToOne: false;
+            referencedRelation: 'suppliers';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'fk_recurring_category';
             columns: ['category_id'];
             isOneToOne: false;
             referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      recurring_runs: {
+        Row: RecurringRun;
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: 'recurring_runs_recurring_id_fkey';
+            columns: ['recurring_id'];
+            isOneToOne: false;
+            referencedRelation: 'recurring_transactions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'recurring_runs_invoice_id_fkey';
+            columns: ['invoice_id'];
+            isOneToOne: false;
+            referencedRelation: 'invoices';
             referencedColumns: ['id'];
           },
         ];
@@ -879,6 +945,7 @@ export type Database = {
           footer_override?: string | null;
           sent_at?: string | null;
           sent_to?: string | null;
+          recurring_id?: string | null;
         };
         Update: Partial<Invoice>;
         Relationships: [
