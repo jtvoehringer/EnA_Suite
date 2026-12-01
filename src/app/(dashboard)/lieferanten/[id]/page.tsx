@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { redirect, notFound } from 'next/navigation';
 import Link from 'next/link';
 import LieferantForm from '../LieferantForm';
+import StammsatzDauerauftraege, { type StammsatzDauerauftrag } from '../../StammsatzDauerauftraege';
 import StammsatzRechnungen, { type StammsatzRechnung } from '../../StammsatzRechnungen';
 
 export default async function LieferantBearbeitenPage({ params }: { params: Promise<{ id: string }> }) {
@@ -52,6 +53,30 @@ export default async function LieferantBearbeitenPage({ params }: { params: Prom
     href:    r.status === 'open' ? '/offene-posten' : undefined,
   }));
 
+
+  // Daueraufträge dieses Lieferanten
+  const { data: dauer } = await admin
+    .from('recurring_transactions')
+    .select('id, name, amount_net, vat_rate, interval, next_run_date, is_active, mode')
+    .eq('client_id', membership.client_id)
+    .eq('supplier_id', id)
+    .order('name');
+
+  const auftraege: StammsatzDauerauftrag[] = (dauer ?? []).map(d => ({
+    id: d.id, name: d.name, netto: Number(d.amount_net), ust: d.vat_rate,
+    intervall: d.interval, naechste: d.next_run_date, aktiv: d.is_active,
+    rechnung: d.mode === 'invoice',
+  }));
+
+  // Buchungen, die der Tageslauf für diesen Lieferanten angelegt hat
+  const { data: buchungen } = await admin
+    .from('transactions')
+    .select('id, booking_date, description, amount_gross')
+    .eq('client_id', membership.client_id)
+    .eq('supplier_id', id)
+    .order('booking_date', { ascending: false })
+    .limit(12);
+
   const initial = {
     id:           supplier.id,
     name:         supplier.name          ?? '',
@@ -83,6 +108,16 @@ export default async function LieferantBearbeitenPage({ params }: { params: Prom
           titel="Eingangsrechnungen"
           zeilen={zeilen}
           leerText="Für diesen Lieferanten wurde noch keine Eingangsrechnung erfasst."
+        />
+      </div>
+
+      <div className="mt-5">
+        <StammsatzDauerauftraege
+          auftraege={auftraege}
+          buchungen={(buchungen ?? []).map(b => ({
+            id: b.id, datum: b.booking_date, text: b.description, brutto: Number(b.amount_gross),
+          }))}
+          leerText="Für diesen Lieferanten läuft kein Dauerauftrag – z. B. für eine monatliche Abbuchung."
         />
       </div>
     </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { X, Pause, Play, Repeat } from 'lucide-react';
+import { X, Pause, Play, Repeat, Pencil, AlertTriangle } from 'lucide-react';
 
 import { useState } from 'react';
 import { useServerState } from '@/lib/useServerState';
@@ -19,7 +19,11 @@ type RecurringTransaction = {
   next_run_date: string;
   is_active: boolean;
   category_id: string;
+  mode: 'booking' | 'invoice';
+  end_date: string | null;
   categories: { name: string } | null;
+  customers: { name: string } | null;
+  suppliers: { name: string } | null;
 };
 
 const INTERVAL_LABELS: Record<string, string> = {
@@ -39,10 +43,11 @@ function formatDate(dateStr: string) {
 
 export default function DauerauftraegeClient({
   recurring,
-  bookingMode,
+  fehler,
 }: {
   recurring: RecurringTransaction[];
-  bookingMode: string;
+  /** Fehlermeldung des letzten Versuchs je Dauerauftrag (nur noch fällige Termine) */
+  fehler: Record<string, string>;
 }) {
   const supabase = createClient();
   const [items, setItems] = useServerState<RecurringTransaction[]>(recurring);
@@ -103,7 +108,7 @@ export default function DauerauftraegeClient({
         <EmptyState
           icon={Repeat}
           text="Keine Daueraufträge"
-          hinweis="Wiederkehrende Buchungen werden automatisch täglich verarbeitet."
+          hinweis="Wiederkehrende Buchungen und Rechnungen werden automatisch täglich verarbeitet."
           href="/dauerauftraege/neu"
           cta="Ersten Dauerauftrag anlegen"
         />
@@ -113,6 +118,7 @@ export default function DauerauftraegeClient({
             <RecurringSection
               title="Aktive Daueraufträge"
               items={active}
+              fehler={fehler}
               loadingId={loadingId}
               onToggle={toggleActive}
               onDelete={deleteItem}
@@ -122,6 +128,7 @@ export default function DauerauftraegeClient({
             <RecurringSection
               title="Inaktive Daueraufträge"
               items={inactive}
+              fehler={fehler}
               loadingId={loadingId}
               onToggle={toggleActive}
               onDelete={deleteItem}
@@ -132,17 +139,19 @@ export default function DauerauftraegeClient({
       )}
 
       <div className="text-xs text-ink-3 text-center pt-2">
-        Daueraufträge werden täglich um 06:00 Uhr UTC automatisch als Buchungen erfasst.
+        Daueraufträge werden täglich um 06:00 Uhr UTC verarbeitet: Ausgaben und Direktbuchungen werden gebucht,
+        Rechnungen erstellt und am Dashboard zum Versenden vorgelegt.
       </div>
     </div>
   );
 }
 
 function RecurringSection({
-  title, items, loadingId, onToggle, onDelete, muted = false,
+  title, items, fehler, loadingId, onToggle, onDelete, muted = false,
 }: {
   title: string;
   items: RecurringTransaction[];
+  fehler: Record<string, string>;
   loadingId: string | null;
   onToggle: (item: RecurringTransaction) => void;
   onDelete: (item: RecurringTransaction) => void;
@@ -158,6 +167,7 @@ function RecurringSection({
           <RecurringRow
             key={item.id}
             item={item}
+            fehler={fehler[item.id]}
             loading={loadingId === item.id}
             onToggle={onToggle}
             onDelete={onDelete}
@@ -170,9 +180,10 @@ function RecurringSection({
 }
 
 function RecurringRow({
-  item, loading, onToggle, onDelete, muted,
+  item, fehler, loading, onToggle, onDelete, muted,
 }: {
   item: RecurringTransaction;
+  fehler?: string;
   loading: boolean;
   onToggle: (item: RecurringTransaction) => void;
   onDelete: (item: RecurringTransaction) => void;
@@ -180,6 +191,7 @@ function RecurringRow({
 }) {
   const gross = item.amount_net * (1 + item.vat_rate / 100);
   const isIncome = item.type === 'income';
+  const partner = item.customers?.name ?? item.suppliers?.name ?? null;
 
   return (
     <div className={`px-5 py-4 flex items-start gap-4 ${muted ? 'opacity-60' : ''}`}>
@@ -198,12 +210,35 @@ function RecurringRow({
           <span className="text-xs px-2 py-0.5 rounded-sm font-mono uppercase tracking-[0.03em] bg-well text-ink-2 font-medium">
             {INTERVAL_LABELS[item.interval] ?? item.interval}
           </span>
+          {item.mode === 'invoice' && (
+            <span className="text-xs px-2 py-0.5 rounded-sm font-mono uppercase tracking-[0.03em] bg-blue-50 text-blue-700 font-medium">
+              Rechnung
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-3 mt-1 flex-wrap">
+          {partner && (
+            <>
+              <span className="text-xs text-ink-2 font-medium">{partner}</span>
+              <span className="text-xs text-ink-3">·</span>
+            </>
+          )}
           <span className="text-xs text-ink-3">{item.categories?.name ?? '—'}</span>
           <span className="text-xs text-ink-3">·</span>
           <span className="text-xs text-ink-3">Nächste Ausführung: <span className="text-ink-2 font-medium">{formatDate(item.next_run_date)}</span></span>
+          {item.end_date && (
+            <>
+              <span className="text-xs text-ink-3">·</span>
+              <span className="text-xs text-ink-3">endet am {formatDate(item.end_date)}</span>
+            </>
+          )}
         </div>
+        {fehler && item.is_active && (
+          <p className="mt-1.5 flex items-start gap-1.5 text-xs text-red-700">
+            <AlertTriangle size={13} strokeWidth={2} className="mt-0.5 shrink-0" />
+            <span>Letzter Versuch fehlgeschlagen: {fehler}</span>
+          </p>
+        )}
       </div>
 
       {/* Betrag */}
@@ -218,6 +253,14 @@ function RecurringRow({
 
       {/* Reine Icon-Knöpfe (mit title/aria-label), einheitlich mit Kunden, Lieferanten und Buchungen */}
       <div className="flex items-center gap-1.5 shrink-0">
+        <Link
+          href={`/dauerauftraege/${item.id}`}
+          title="Bearbeiten"
+          aria-label={`${item.name} bearbeiten`}
+          className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-line-2 text-ink-2 hover:text-navy hover:bg-row transition-colors"
+        >
+          <Pencil size={15} strokeWidth={2} />
+        </Link>
         <button
           onClick={() => onToggle(item)}
           disabled={loading}

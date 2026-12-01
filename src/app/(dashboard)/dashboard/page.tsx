@@ -51,6 +51,8 @@ export default async function DashboardPage() {
     { data: taxReturns },
     { data: akquise },
     { data: akquiseFirmen },
+    { data: zuVersenden },
+    { data: dauerauftragFehler },
   ] = await Promise.all([
     supabase.rpc('monatssummen', { p_client_id: client.id }),
     supabase
@@ -82,7 +84,26 @@ export default async function DashboardPage() {
       .lte('next_action_on', new Date().toLocaleDateString('en-CA'))
       .order('next_action_on', { ascending: true }),
     supabase.from('acq_companies').select('id, name').eq('client_id', client.id),
+    // Rechnungen aus Daueraufträgen: erstellt, aber noch nicht verschickt
+    supabase
+      .from('invoices')
+      .select('id, invoice_number, total_gross, customers(name)')
+      .eq('client_id', client.id)
+      .eq('status', 'open')
+      .not('recurring_id', 'is', null)
+      .is('sent_at', null)
+      .order('invoice_date'),
+    // Fehlgeschlagene Dauerauftrags-Termine
+    supabase
+      .from('recurring_runs')
+      .select('run_date, recurring_transactions!inner(is_active, next_run_date)')
+      .eq('client_id', client.id)
+      .eq('status', 'error'),
   ]);
+  // Nur Termine, die noch offen sind – ein später geglückter Versuch
+  // überschreibt die Fehlerzeile ohnehin.
+  const dauerauftragFehlerAnzahl = (dauerauftragFehler ?? []).filter(r =>
+    r.recurring_transactions.is_active && r.recurring_transactions.next_run_date === r.run_date).length;
   const firmenName = new Map((akquiseFirmen ?? []).map(f => [f.id, f.name]));
 
   return (
@@ -92,6 +113,10 @@ export default async function DashboardPage() {
       openInvoices={openInvoices ?? []}
       openIncoming={openIncoming ?? []}
       draftCount={draftCount ?? 0}
+      zuVersenden={(zuVersenden ?? []).map(r => ({
+        id: r.id, nummer: r.invoice_number, brutto: Number(r.total_gross), kunde: r.customers?.name ?? null,
+      }))}
+      dauerauftragFehler={dauerauftragFehlerAnzahl}
       vatLiable={client.vat_liable !== false}
       vatPeriod={(client.vat_period ?? 'quarterly') === 'monthly' ? 'monthly' : 'quarterly'}
       betriebsbeginn={client.betriebsbeginn ?? null}

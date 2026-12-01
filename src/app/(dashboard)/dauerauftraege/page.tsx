@@ -23,17 +23,26 @@ export default async function DauerauftraegePage() {
     .select(`
       id, name, type, amount_net, vat_rate,
       interval, day_of_month, next_run_date, is_active,
-      category_id,
-      categories ( name )
+      category_id, mode, end_date,
+      categories ( name ),
+      customers ( name ),
+      suppliers ( name )
     `)
     .eq('client_id', client.id)
     .order('name');
 
-  const { data: categories } = await supabase
-    .from('categories')
-    .select('id, name, type, vat_rate')
-    .order('type')
-    .order('sort_order');
+  // Fehlgeschlagene Termine, die noch fällig sind: der Tageslauf
+  // versucht sie täglich erneut, bis die Ursache behoben ist.
+  const { data: fehler } = await supabase
+    .from('recurring_runs')
+    .select('recurring_id, run_date, message')
+    .eq('client_id', client.id)
+    .eq('status', 'error');
+  const fehlerJeAuftrag: Record<string, string> = {};
+  for (const r of recurring ?? []) {
+    const f = (fehler ?? []).find(x => x.recurring_id === r.id && x.run_date === r.next_run_date);
+    if (f) fehlerJeAuftrag[r.id] = f.message ?? 'Unbekannter Fehler';
+  }
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
@@ -41,13 +50,13 @@ export default async function DauerauftraegePage() {
         <div>
           <h1 className="text-2xl font-semibold text-navy tracking-[-0.01em]">Daueraufträge</h1>
           <p className="text-ink-2 text-sm mt-0.5">
-            Wiederkehrende Buchungen – werden automatisch täglich verarbeitet
+            Wiederkehrende Buchungen und Rechnungen – werden automatisch täglich verarbeitet
           </p>
         </div>
       </div>
       <DauerauftraegeClient
         recurring={recurring ?? []}
-        bookingMode={client.booking_mode ?? 'netto'}
+        fehler={fehlerJeAuftrag}
       />
     </div>
   );
