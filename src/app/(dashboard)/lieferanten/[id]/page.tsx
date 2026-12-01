@@ -6,6 +6,9 @@ import { redirect, notFound } from 'next/navigation';
 import Link from 'next/link';
 import LieferantForm from '../LieferantForm';
 import StammsatzDauerauftraege, { type StammsatzDauerauftrag } from '../../StammsatzDauerauftraege';
+import StammsatzDateien from '../../StammsatzDateien';
+import StammsatzAktivitaeten from '../../StammsatzAktivitaeten';
+import { lieferantenAktivitaeten } from '@/lib/stammsatz-aktivitaeten';
 import StammsatzRechnungen, { type StammsatzRechnung } from '../../StammsatzRechnungen';
 
 export default async function LieferantBearbeitenPage({ params }: { params: Promise<{ id: string }> }) {
@@ -37,7 +40,7 @@ export default async function LieferantBearbeitenPage({ params }: { params: Prom
   // Alle Eingangsrechnungen dieses Lieferanten
   const { data: rechnungen } = await admin
     .from('incoming_invoices')
-    .select('id, invoice_number, invoice_date, due_date, status, amount_gross')
+    .select('id, invoice_number, invoice_date, due_date, status, amount_gross, paid_date')
     .eq('client_id', membership.client_id)
     .eq('supplier_id', id)
     .order('invoice_date', { ascending: false });
@@ -77,6 +80,19 @@ export default async function LieferantBearbeitenPage({ params }: { params: Prom
     .order('booking_date', { ascending: false })
     .limit(12);
 
+
+  // Dateien und Notizen am Stammsatz
+  const [{ data: dateien }, { data: notizen }] = await Promise.all([
+    admin.from('partner_documents')
+      .select('id, doc_type, file_name, storage_path, file_size, created_at')
+      .eq('client_id', membership.client_id).eq('supplier_id', id)
+      .order('created_at', { ascending: false }),
+    admin.from('partner_notes')
+      .select('id, note_date, body, created_at')
+      .eq('client_id', membership.client_id).eq('supplier_id', id),
+  ]);
+  const aktivitaeten = lieferantenAktivitaeten(rechnungen ?? [], buchungen ?? [], dateien ?? [], notizen ?? []);
+
   const initial = {
     id:           supplier.id,
     name:         supplier.name          ?? '',
@@ -102,6 +118,22 @@ export default async function LieferantBearbeitenPage({ params }: { params: Prom
         <h1 className="text-2xl font-semibold text-navy tracking-[-0.01em]">{supplier.name}</h1>
       </div>
       <LieferantForm clientId={membership.client_id} initial={initial} />
+
+      <div className="mt-5">
+        <StammsatzDateien
+          clientId={membership.client_id}
+          partner={{ art: 'lieferant', id }}
+          dateien={dateien ?? []}
+        />
+      </div>
+
+      <div className="mt-5">
+        <StammsatzAktivitaeten
+          clientId={membership.client_id}
+          partner={{ art: 'lieferant', id }}
+          aktivitaeten={aktivitaeten}
+        />
+      </div>
 
       <div className="mt-5">
         <StammsatzRechnungen

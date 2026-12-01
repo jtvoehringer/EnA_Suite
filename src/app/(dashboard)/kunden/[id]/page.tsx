@@ -6,6 +6,9 @@ import { redirect, notFound } from 'next/navigation';
 import Link from 'next/link';
 import KundeForm from '../KundeForm';
 import StammsatzDauerauftraege, { type StammsatzDauerauftrag } from '../../StammsatzDauerauftraege';
+import StammsatzDateien from '../../StammsatzDateien';
+import StammsatzAktivitaeten from '../../StammsatzAktivitaeten';
+import { kundenAktivitaeten } from '@/lib/stammsatz-aktivitaeten';
 import StammsatzRechnungen, { type StammsatzRechnung } from '../../StammsatzRechnungen';
 
 export default async function KundeBearbeitenPage({ params }: { params: Promise<{ id: string }> }) {
@@ -37,7 +40,7 @@ export default async function KundeBearbeitenPage({ params }: { params: Promise<
   // Alle Rechnungen dieses Kunden – Grundlage für die Auswertung je Kunde
   const { data: rechnungen } = await admin
     .from('invoices')
-    .select('id, invoice_number, invoice_date, due_date, status, total_gross')
+    .select('id, invoice_number, invoice_date, due_date, status, total_gross, paid_date, sent_at, sent_to, updated_at, recurring_id')
     .eq('client_id', membership.client_id)
     .eq('customer_id', id)
     .order('invoice_date', { ascending: false });
@@ -67,6 +70,19 @@ export default async function KundeBearbeitenPage({ params }: { params: Promise<
     rechnung: d.mode === 'invoice',
   }));
 
+
+  // Dateien und Notizen am Stammsatz
+  const [{ data: dateien }, { data: notizen }] = await Promise.all([
+    admin.from('partner_documents')
+      .select('id, doc_type, file_name, storage_path, file_size, created_at')
+      .eq('client_id', membership.client_id).eq('customer_id', id)
+      .order('created_at', { ascending: false }),
+    admin.from('partner_notes')
+      .select('id, note_date, body, created_at')
+      .eq('client_id', membership.client_id).eq('customer_id', id),
+  ]);
+  const aktivitaeten = kundenAktivitaeten(rechnungen ?? [], dateien ?? [], notizen ?? []);
+
   const initial = {
     id:           customer.id,
     name:         customer.name          ?? '',
@@ -92,6 +108,22 @@ export default async function KundeBearbeitenPage({ params }: { params: Promise<
         <h1 className="text-2xl font-semibold text-navy tracking-[-0.01em]">{customer.name}</h1>
       </div>
       <KundeForm clientId={membership.client_id} initial={initial} />
+
+      <div className="mt-5">
+        <StammsatzDateien
+          clientId={membership.client_id}
+          partner={{ art: 'kunde', id }}
+          dateien={dateien ?? []}
+        />
+      </div>
+
+      <div className="mt-5">
+        <StammsatzAktivitaeten
+          clientId={membership.client_id}
+          partner={{ art: 'kunde', id }}
+          aktivitaeten={aktivitaeten}
+        />
+      </div>
 
       <div className="mt-5">
         <StammsatzRechnungen

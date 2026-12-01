@@ -333,6 +333,33 @@ export type InvoiceAttachment = {
   created_at: string;
 };
 
+export type PartnerDocType = 'vertrag' | 'auftrag' | 'angebot' | 'sonstiges';
+
+/** Datei am Kunden- oder Lieferanten-Stammsatz (genau einer der beiden ist gesetzt) */
+export type PartnerDocument = {
+  id: string;
+  client_id: string;
+  customer_id: string | null;
+  supplier_id: string | null;
+  doc_type: PartnerDocType;
+  file_name: string;
+  storage_path: string;
+  mime_type: string | null;
+  file_size: number | null;
+  created_at: string;
+};
+
+/** Freie Notiz in der Aktivitätenliste eines Kunden oder Lieferanten */
+export type PartnerNote = {
+  id: string;
+  client_id: string;
+  customer_id: string | null;
+  supplier_id: string | null;
+  note_date: string;
+  body: string;
+  created_at: string;
+};
+
 export type IncomingInvoice = {
   id: string;
   client_id: string;
@@ -969,6 +996,33 @@ export type Database = {
           file_size?: number | null;
         };
         Update: Partial<InvoiceAttachment>;
+        Relationships: [];
+      };
+      partner_documents: {
+        Row: PartnerDocument;
+        Insert: {
+          client_id: string;
+          customer_id?: string | null;
+          supplier_id?: string | null;
+          doc_type?: PartnerDocType;
+          file_name: string;
+          storage_path: string;
+          mime_type?: string | null;
+          file_size?: number | null;
+        };
+        Update: Partial<PartnerDocument>;
+        Relationships: [];
+      };
+      partner_notes: {
+        Row: PartnerNote;
+        Insert: {
+          client_id: string;
+          customer_id?: string | null;
+          supplier_id?: string | null;
+          note_date?: string;
+          body: string;
+        };
+        Update: Partial<PartnerNote>;
         Relationships: [];
       };
       incoming_invoices: {
