@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import BuchungForm from './BuchungForm';
 import { getMyClientId } from '@/lib/supabase/get-my-client';
 import { ReceiptText } from 'lucide-react';
+import { auswaehlbareKategorien } from '@/lib/kategorien';
 
 export default async function BuchungNeuPage() {
   const supabase = await createClient();
@@ -36,7 +37,7 @@ export default async function BuchungNeuPage() {
         </h1>
         <p className="text-ink-2 text-sm mt-0.5">Neue Einnahme oder Ausgabe eingeben</p>
       </div>
-      <BuchungForm clientId={client.id} categories={categories ?? []} bookingMode={client.booking_mode ?? 'netto'} />
+      <BuchungForm clientId={client.id} categories={await auswaehlbareKategorien(supabase, client.id, categories)} bookingMode={client.booking_mode ?? 'netto'} />
     </div>
   );
 }

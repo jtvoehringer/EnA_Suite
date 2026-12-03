@@ -5,6 +5,7 @@ import Link from 'next/link';
 import DauerauftragForm from '../neu/DauerauftragForm';
 import { getMyClientId } from '@/lib/supabase/get-my-client';
 import { formatCurrency } from '@/lib/utils';
+import { auswaehlbareKategorien } from '@/lib/kategorien';
 
 function datum(d: string) {
   return new Date(d).toLocaleDateString('de-AT');
@@ -70,7 +71,7 @@ export default async function DauerauftragBearbeitenPage({ params }: { params: P
       <DauerauftragForm
         clientId={client.id}
         bookingMode={client.booking_mode ?? 'netto'}
-        categories={categories ?? []}
+        categories={await auswaehlbareKategorien(supabase, client.id, categories, [auftrag.category_id])}
         customers={kunden}
         suppliers={lieferanten}
         existing={{ ...auftrag, amount_net: Number(auftrag.amount_net) }}

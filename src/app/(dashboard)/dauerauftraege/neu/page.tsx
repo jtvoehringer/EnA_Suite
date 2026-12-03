@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import DauerauftragForm from './DauerauftragForm';
 import { getMyClientId } from '@/lib/supabase/get-my-client';
+import { auswaehlbareKategorien } from '@/lib/kategorien';
 
 export default async function DauerauftragNeuPage() {
   const supabase = await createClient();
@@ -41,7 +42,7 @@ export default async function DauerauftragNeuPage() {
       <DauerauftragForm
         clientId={client.id}
         bookingMode={client.booking_mode ?? 'netto'}
-        categories={categories ?? []}
+        categories={await auswaehlbareKategorien(supabase, client.id, categories)}
         customers={customers ?? []}
         suppliers={suppliers ?? []}
       />

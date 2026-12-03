@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { getMyClientId } from '@/lib/supabase/get-my-client';
 import ImportClient from './ImportClient';
+import { auswaehlbareKategorien } from '@/lib/kategorien';
 
 export default async function ImportPage() {
   const supabase = await createClient();
@@ -92,7 +93,7 @@ export default async function ImportPage() {
       <ImportClient
         clientId={clientId}
         userId={user.id}
-        categories={categories ?? []}
+        categories={await auswaehlbareKategorien(supabase, clientId, categories)}
         knownBankRefs={Array.from(knownBankRefs)}
         accounts={accounts ?? []}
         learningRules={learningRules ?? []}

@@ -998,6 +998,12 @@ export type Database = {
         Update: Partial<InvoiceAttachment>;
         Relationships: [];
       };
+      hidden_categories: {
+        Row: { client_id: string; category_id: string; created_at: string };
+        Insert: { client_id: string; category_id: string };
+        Update: never;
+        Relationships: [];
+      };
       partner_documents: {
         Row: PartnerDocument;
         Insert: {
