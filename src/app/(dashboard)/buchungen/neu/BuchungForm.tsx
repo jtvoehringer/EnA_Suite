@@ -497,7 +497,7 @@ export default function BuchungForm({
             <p className="text-xs text-amber-700 bg-white rounded-lg border border-amber-300 p-3">
               Hinweis: Verpflegungskosten auf Dienstreisen sind idR bereits durch die Diäten-Pauschale
               abgegolten – zusätzliche Konsumationsbelege sind meist nicht separat abzugsfähig. Bitte im
-              Zweifel mit der Kanzlei abstimmen.
+              Zweifel mit dem Steuerberater abstimmen.
             </p>
           )}
         </div>

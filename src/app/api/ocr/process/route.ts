@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
   // und das Ergebnis zurückliefern.
   const pfad = String(receipt.file_url ?? '');
   if (!pfad || !pfad.startsWith(`${receipt.client_id}/`) || pfad.includes('..')) {
-    return NextResponse.json({ error: 'Der Beleg liegt nicht im Ordner dieses Mandanten.' }, { status: 400 });
+    return NextResponse.json({ error: 'Der Beleg liegt nicht im Ordner dieses Betriebs.' }, { status: 400 });
   }
 
   // Nur Formate, die die Texterkennung auch verarbeitet.

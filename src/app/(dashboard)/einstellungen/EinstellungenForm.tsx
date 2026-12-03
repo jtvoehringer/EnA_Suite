@@ -241,7 +241,7 @@ export default function EinstellungenForm({
     ok:       `Laufender Jahresumsatz ${formatEuro(currentYearRevenue)} (${revenuePct}% der 55.000-€-Grenze).`,
     warn:     `Achtung: Laufender Jahresumsatz ${formatEuro(currentYearRevenue)} (${revenuePct}% der 55.000-€-Grenze) – die Kleinunternehmergrenze rückt näher.`,
     over:     `Laufender Jahresumsatz ${formatEuro(currentYearRevenue)} überschreitet bereits die 55.000-€-Grenze. Innerhalb der 10-%-Toleranzgrenze (bis 60.500 €) bleibt die Befreiung im laufenden Jahr noch aufrecht, ab dem Folgejahr grundsätzlich nicht mehr.`,
-    critical: `Laufender Jahresumsatz ${formatEuro(currentYearRevenue)} überschreitet die Toleranzgrenze von 60.500 €. Die Kleinunternehmerbefreiung entfällt rückwirkend ab dem Beginn des Umsatzes, der zur Überschreitung geführt hat – bitte mit der Kanzlei abstimmen.`,
+    critical: `Laufender Jahresumsatz ${formatEuro(currentYearRevenue)} überschreitet die Toleranzgrenze von 60.500 €. Die Kleinunternehmerbefreiung entfällt rückwirkend ab dem Beginn des Umsatzes, der zur Überschreitung geführt hat – bitte mit dem Steuerberater abstimmen.`,
   }[revenueLevel];
 
   return (

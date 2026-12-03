@@ -29,7 +29,7 @@ export default async function DashboardPage() {
             Der Login funktioniert.{' '}
             <span className="text-income font-medium">&#x2713;</span>
             <br />
-            Es ist noch kein Betrieb (Mandant) mit diesem Login verknüpft.
+            Es ist noch kein Betrieb mit diesem Login verknüpft.
           </p>
           <p className="text-xs text-ink-3 bg-row rounded-lg px-4 py-2 inline-block">
             Eingeloggt als: {user.email}
