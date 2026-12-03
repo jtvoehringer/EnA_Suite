@@ -4,7 +4,7 @@
 //
 // - Eigene Kategorien: bearbeiten und löschen. Löschen geht nur, solange
 //   keine Buchung daran hängt – sonst bleibt nur das Ausblenden.
-// - System-Kategorien gelten für alle Kanzleien und werden teils vom
+// - System-Kategorien werden teils vom
 //   Code vorausgesetzt (AfA, Anlagenkauf …): nur ausblenden.
 // Ausgeblendete Kategorien fehlen in den Auswahllisten, bestehende
 // Buchungen behalten sie.
@@ -29,7 +29,7 @@ export default function KategorieListe({
   icon: React.ReactNode;
   accentClass: string;
   categories: Category[];
-  /** IDs der für diesen Mandanten ausgeblendeten Kategorien */
+  /** IDs der ausgeblendeten Kategorien */
   ausgeblendet: string[];
   clientId: string | null;
 }) {

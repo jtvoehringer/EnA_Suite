@@ -25,7 +25,7 @@ function dateiname(firma: string, von: string, bis: string): string {
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^A-Za-z0-9_-]+/g, '_')
     .replace(/^_+|_+$/g, '')
-    .slice(0, 40) || 'Mandant';
+    .slice(0, 40) || 'Betrieb';
   return `BMD_EA_${sauber}_${von}_${bis}.csv`;
 }
 

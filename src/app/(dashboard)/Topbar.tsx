@@ -1,7 +1,7 @@
 'use client';
 
 // Navy-Kopfleiste (Design-Review Welle 4, nach dem HR-Suite-PoC):
-// links das ICP-Lockup und der Produktname, dann der Mandant, rechts
+// links das ICP-Lockup und der Produktname, dann der Betrieb, rechts
 // Release und Abmelden. Die dunkle Fläche lebt nur hier – die
 // Navigation darunter (TabNav) ist hell.
 
@@ -38,9 +38,9 @@ export default function Topbar({ companyName }: { companyName: string }) {
           </span>
         </Link>
 
-        {/* Mandant – als solcher beschriftet, damit klar ist, wessen Daten gezeigt werden */}
-        <div className="min-w-0 flex-1 flex items-baseline gap-2 truncate" title={`Mandant: ${companyName}`}>
-          <span className="hidden md:inline font-mono text-[10.5px] tracking-[0.08em] uppercase text-white/45 shrink-0">Mandant</span>
+        {/* Betrieb – als solcher beschriftet, damit klar ist, wessen Daten gezeigt werden */}
+        <div className="min-w-0 flex-1 flex items-baseline gap-2 truncate" title={`Betrieb: ${companyName}`}>
+          <span className="hidden md:inline font-mono text-[10.5px] tracking-[0.08em] uppercase text-white/45 shrink-0">Betrieb</span>
           <span className="truncate text-[13.5px] text-white/80">{companyName}</span>
         </div>
 
