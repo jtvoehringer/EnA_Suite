@@ -4,6 +4,7 @@ import { redirect, notFound } from 'next/navigation';
 import BuchungBearbeitenForm from './BuchungBearbeitenForm';
 import { getMyClientId } from '@/lib/supabase/get-my-client';
 import { Pencil } from 'lucide-react';
+import { auswaehlbareKategorien } from '@/lib/kategorien';
 
 export default async function BuchungBearbeitenPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -57,7 +58,7 @@ export default async function BuchungBearbeitenPage({ params }: { params: Promis
       </div>
       <BuchungBearbeitenForm
         transaction={transaction}
-        categories={categories ?? []}
+        categories={await auswaehlbareKategorien(supabase, client.id, categories, [transaction.category_id])}
         bookingMode={client.booking_mode ?? 'netto'}
         attachmentsEnabled={true}
         attachments={attachments ?? []}

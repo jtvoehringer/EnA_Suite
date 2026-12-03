@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { redirect, notFound } from 'next/navigation';
 import Link from 'next/link';
 import RechnungDetailClient from './RechnungDetailClient';
+import { auswaehlbareKategorien } from '@/lib/kategorien';
 
 export default async function RechnungDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -76,7 +77,7 @@ export default async function RechnungDetailPage({ params }: { params: Promise<{
         accounts={accounts ?? []}
         invoice={invoice}
         branding={branding ?? null}
-        incomeCategories={incomeCategories ?? []}
+        incomeCategories={await auswaehlbareKategorien(supabase, membership.client_id, incomeCategories)}
         senderCompanyName={mandant?.company_name ?? ''}
         senderUid={mandant?.uid_number ?? null}
       />

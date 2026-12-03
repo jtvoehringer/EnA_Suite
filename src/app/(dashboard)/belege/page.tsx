@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { redirect }          from 'next/navigation';
 import { getMyClientId }     from '@/lib/supabase/get-my-client';
 import BelegeClient, { type Receipt } from './BelegeClient';
+import { auswaehlbareKategorien } from '@/lib/kategorien';
 
 export default async function BelegePage() {
   const supabase = await createClient();
@@ -35,7 +36,7 @@ export default async function BelegePage() {
         <h1 className="text-2xl font-semibold text-navy tracking-[-0.01em]">Belege</h1>
         <p className="text-ink-2 text-sm">Belege hochladen · KI erkennt Daten automatisch · Als Buchung übernehmen</p>
       </div>
-      <BelegeClient clientId={clientId} initialReceipts={(receipts ?? []) as unknown as Receipt[]} categories={categories ?? []} />
+      <BelegeClient clientId={clientId} initialReceipts={(receipts ?? []) as unknown as Receipt[]} categories={await auswaehlbareKategorien(supabase, clientId, categories)} />
     </div>
   );
 }

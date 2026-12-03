@@ -3,7 +3,10 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import NeueKategorieForm from './NeueKategorieForm';
-import { Tags, ArrowLeft, ArrowUpCircle, ArrowDownCircle, ShieldCheck } from 'lucide-react';
+import KategorieListe from './KategorieListe';
+import { getMyClientId } from '@/lib/supabase/get-my-client';
+import { ausgeblendeteKategorien } from '@/lib/kategorien';
+import { Tags, ArrowLeft, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
 import type { Category } from '@/lib/supabase/database.types';
 
 export default async function KategorienPage() {
@@ -31,6 +34,9 @@ export default async function KategorienPage() {
     .order('type')
     .order('sort_order');
 
+  const clientId = await getMyClientId(supabase, user.id);
+  const ausgeblendet = clientId ? [...await ausgeblendeteKategorien(supabase, clientId)] : [];
+
   const all = (categories ?? []) as Category[];
   const income  = all.filter(c => c.type === 'income');
   const expense = all.filter(c => c.type === 'expense');
@@ -50,7 +56,8 @@ export default async function KategorienPage() {
           Kategorien
         </h1>
         <p className="text-ink-2 text-sm mt-0.5">
-          Einnahmen- und Ausgabenkategorien für die Buchungserfassung
+          Einnahmen- und Ausgabenkategorien für die Buchungserfassung. Eigene Kategorien lassen sich bearbeiten
+          und löschen; nicht benötigte – auch System-Kategorien – blendest du aus den Auswahllisten aus.
         </p>
       </div>
 
@@ -66,58 +73,18 @@ export default async function KategorienPage() {
           icon={<ArrowUpCircle size={18} strokeWidth={1.75} className="text-income" />}
           categories={income}
           accentClass="text-income"
+          ausgeblendet={ausgeblendet}
+          clientId={clientId}
         />
         <KategorieListe
           title="Ausgaben"
           icon={<ArrowDownCircle size={18} strokeWidth={1.75} className="text-expense" />}
           categories={expense}
           accentClass="text-expense"
+          ausgeblendet={ausgeblendet}
+          clientId={clientId}
         />
       </div>
-    </div>
-  );
-}
-
-function KategorieListe({
-  title,
-  icon,
-  categories,
-  accentClass,
-}: {
-  title: string;
-  icon: React.ReactNode;
-  categories: Category[];
-  accentClass: string;
-}) {
-  return (
-    <div className="card overflow-hidden">
-      <div className="px-4 py-3 border-b border-line flex items-center gap-2 bg-row">
-        {icon}
-        <h2 className={`font-semibold text-sm ${accentClass}`}>{title}</h2>
-        <span className="ml-auto text-xs text-ink-3">{categories.length}</span>
-      </div>
-      {categories.length === 0 ? (
-        <div className="text-center py-8 text-ink-3 text-sm">Keine Kategorien</div>
-      ) : (
-        <ul className="divide-y divide-line">
-          {categories.map(c => (
-            <li key={c.id} className="px-4 py-2.5 flex items-center justify-between text-sm">
-              <span className="text-ink flex items-center gap-2">
-                {c.name}
-                {c.is_system && (
-                  <span title="System-Kategorie">
-                    <ShieldCheck size={13} strokeWidth={2} className="text-ink-3" />
-                  </span>
-                )}
-              </span>
-              <span className="flex items-center gap-3 text-xs text-ink-3">
-                {c.konto_nr && <span>{c.konto_nr}</span>}
-                <span className="font-medium">{c.vat_rate}%</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

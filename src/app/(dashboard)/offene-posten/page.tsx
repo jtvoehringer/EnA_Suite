@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { getMyClientId } from '@/lib/supabase/get-my-client';
 import { Wallet } from 'lucide-react';
 import OffenePostenClient from './OffenePostenClient';
+import { auswaehlbareKategorien } from '@/lib/kategorien';
 
 export default async function OffenePostenPage() {
   const supabase = await createClient();
@@ -55,6 +56,8 @@ export default async function OffenePostenPage() {
     .order('type')
     .order('sort_order');
 
+  const waehlbar = await auswaehlbareKategorien(supabase, client.id, categories);
+
   const { data: suppliers } = await supabase
     .from('suppliers')
     .select('id, name, contact_person')
@@ -86,8 +89,8 @@ export default async function OffenePostenPage() {
         outgoingInvoices={outgoingInvoices}
         incomingInvoices={incomingInvoices ?? []}
         accounts={accounts ?? []}
-        incomeCategories={(categories ?? []).filter(c => c.type === 'income')}
-        expenseCategories={(categories ?? []).filter(c => c.type === 'expense')}
+        incomeCategories={waehlbar.filter(c => c.type === 'income')}
+        expenseCategories={waehlbar.filter(c => c.type === 'expense')}
         suppliers={suppliers ?? []}
       />
     </div>
